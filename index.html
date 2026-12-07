@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AI Guides — Front Door</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d10;
+  --bg-2:#111317;
+  --surface:#15171c;
+  --surface-2:#1b1e24;
+  --line:#262a32;
+  --line-2:#343945;
+  --text:#ece8df;
+  --text-soft:#b5b1a6;
+  --text-mute:#7d7b74;
+  --lime:#d4f24a;
+  --lime-dim:#a9c231;
+  --radius:18px;
+  --display:'Syne','Helvetica Neue',Arial,sans-serif;
+  --sans:'Geist','Helvetica Neue',Arial,sans-serif;
+  --mono:'Geist Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgba(212,242,74,.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(236,232,223,.04), transparent 60%);
+  background-repeat:no-repeat;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(236,232,223,.07) 1px, transparent 1px);
+  background-size:28px 28px;
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.6), transparent 55%);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.6), transparent 55%);
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(12,13,16,.78);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.mark{
+  width:34px;height:34px;border-radius:10px;background:var(--lime);color:#0c0d10;
+  display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.04em;
+  position:relative;overflow:hidden;
+}
+.mark::after{content:"";position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border-radius:50%;background:#0c0d10;opacity:.14}
+.search{
+  flex:1;max-width:520px;margin:0 auto;position:relative;
+}
+.search input{
+  width:100%;height:42px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);padding:0 70px 0 42px;font:inherit;font-size:14.5px;
+  transition:border-color .2s, background .2s;
+}
+.search input::placeholder{color:var(--text-mute)}
+.search input:focus{outline:none;border-color:var(--lime-dim);background:var(--surface-2)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-mute)}
+.kbd{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:11px;color:var(--text-mute);
+  border:1px solid var(--line-2);border-radius:6px;padding:2px 7px;
+}
+.actions{display:flex;gap:8px}
+.btn{
+  height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;white-space:nowrap;
+  transition:transform .15s, border-color .2s, background .2s;
+}
+.btn:hover{border-color:var(--line-2);background:var(--surface-2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime)}
+.btn.primary:hover{background:#e0ff55}
+.btn svg{width:16px;height:16px}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 36px;display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:end}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--lime)}
+h1{
+  font-family:var(--display);font-weight:800;letter-spacing:-.035em;line-height:.98;
+  font-size:clamp(44px,7vw,92px);margin:20px 0 22px;
+}
+h1 em{font-style:normal;color:var(--lime)}
+.lede{max-width:560px;color:var(--text-soft);font-size:17px;line-height:1.55}
+.stats{
+  display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;
+  border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--surface),var(--bg-2));padding:22px;
+}
+.ring{position:relative;width:104px;height:104px}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .track{stroke:var(--line)}
+.ring .fill{stroke:var(--lime);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.03em}
+.ring .num small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--text-mute);letter-spacing:.08em;text-align:center;margin-top:-2px}
+.statlist{display:grid;gap:12px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.stat:last-child{border:0;padding-bottom:0}
+.stat span{color:var(--text-mute);font-size:13px}
+.stat b{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em}
+
+/* ---------- continue strip ---------- */
+.continue{
+  display:none;margin-bottom:26px;align-items:center;gap:16px;
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);
+}
+.continue.show{display:flex}
+.continue .chip-dot{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:13px}
+.continue small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute)}
+.continue b{font-weight:600}
+.continue .go{margin-left:auto;font-size:13.5px;color:var(--lime);font-weight:500;white-space:nowrap}
+
+/* ---------- controls ---------- */
+.controls{
+  position:sticky;top:64px;z-index:40;
+  background:linear-gradient(var(--bg) 70%, rgba(12,13,16,0));
+  padding:12px 0 18px;
+}
+.controls .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  font-size:13.5px;color:var(--text-soft);display:inline-flex;align-items:center;gap:8px;
+  transition:all .2s;
+}
+.chip i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--text-mute)}
+.chip:hover{border-color:var(--line-2);color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--text);color:#0c0d10;border-color:var(--text)}
+.chip[aria-pressed="true"] i{color:#4a4943}
+.tools{display:flex;gap:8px;align-items:center}
+.select{
+  height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text-soft);
+  padding:0 30px 0 12px;font:inherit;font-size:13.5px;appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237d7b74' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{height:34px;padding:0 11px;font-size:13px;color:var(--text-mute);display:grid;place-items:center}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--text)}
+.seg svg{width:16px;height:16px}
+
+/* ---------- shelves + grid ---------- */
+.shelf-title{
+  display:flex;align-items:baseline;gap:14px;margin:34px 0 16px;
+  font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.02em;
+}
+.shelf-title span{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--text-mute);letter-spacing:.08em}
+.shelf-title::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:18px}
+
+.card{
+  position:relative;display:flex;flex-direction:column;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .35s;
+  animation:rise .5s both cubic-bezier(.2,.8,.2,1);
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-5px);border-color:var(--line-2);box-shadow:0 22px 50px -22px rgba(0,0,0,.8)}
+.card:hover .cover::after{opacity:1}
+
+.cover{
+  position:relative;display:block;aspect-ratio:16/10.5;overflow:hidden;background:var(--c-bg);color:var(--c-ink);
+  isolation:isolate;
+}
+.cover::after{
+  content:"Open guide  ↗";position:absolute;right:12px;bottom:12px;z-index:5;
+  background:var(--c-ink);color:var(--c-bg);font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;
+  opacity:0;transform:translateY(0);transition:opacity .25s;
+}
+.cover .no{position:absolute;left:16px;top:14px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;z-index:3;opacity:.85}
+.cover .big{
+  position:absolute;left:16px;bottom:14px;right:16px;z-index:3;
+  font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:.92;
+  font-size:clamp(28px,3.1vw,40px);
+  overflow-wrap:anywhere;
+}
+.cover .shape{position:absolute;z-index:1;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover .cover .shape{transform:scale(1.08) rotate(3deg)}
+.cover .dots{position:absolute;right:14px;top:14px;display:flex;gap:5px;z-index:3}
+.cover .dots i{width:9px;height:9px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(128,128,128,.25)}
+
+/* five little compositions, one per pattern */
+.p0 .s1{width:62%;aspect-ratio:1;border-radius:50%;background:var(--c-a1);right:-14%;top:-8%}
+.p0 .s2{width:18%;aspect-ratio:1;background:var(--c-a2);right:34%;top:26%;border-radius:4px}
+.p0 .s3{width:10%;aspect-ratio:1;border-radius:50%;background:var(--c-a3);right:20%;top:52%}
+.p1 .s1{width:16%;height:62%;background:var(--c-a1);right:30%;top:0}
+.p1 .s2{width:16%;height:42%;background:var(--c-a2);right:14%;top:0;border-radius:0 0 40px 40px}
+.p1 .s3{width:16%;height:28%;background:var(--c-a3);right:-2%;top:0}
+.p2 .s1{width:56%;aspect-ratio:2/1;border-radius:999px 999px 0 0;background:var(--c-a1);right:-4%;top:0;transform-origin:center}
+.p2 .s2{width:18%;aspect-ratio:1;border-radius:50%;background:var(--c-a2);right:38%;top:28%}
+.p2 .s3{width:30%;height:5px;background:var(--c-a3);right:6%;top:58%;border-radius:3px}
+.p3 .s1{inset:0;background:repeating-linear-gradient(135deg,var(--c-a1) 0 9px,transparent 9px 22px);opacity:.9;
+  -webkit-mask-image:linear-gradient(115deg,transparent 40%,#000 100%);mask-image:linear-gradient(115deg,transparent 40%,#000 100%)}
+.p3 .s2{width:26%;aspect-ratio:1;border-radius:50%;background:var(--c-a2);right:10%;top:12%}
+.p3 .s3{width:11%;aspect-ratio:1;background:var(--c-a3);right:38%;top:34%;transform:rotate(45deg)}
+.p4 .s1{width:60%;aspect-ratio:1;border-radius:50%;border:7px solid var(--c-a2);right:-12%;top:-14%}
+.p4 .s2{width:38%;aspect-ratio:1;border-radius:50%;border:7px solid var(--c-a1);right:-1%;top:-3%}
+.p4 .s3{width:14%;height:14%;background:var(--c-a3);right:50%;top:20%;border-radius:3px}
+
+.body{padding:16px 18px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute);display:flex;justify-content:space-between;gap:10px}
+.tag .seen{display:none;color:var(--lime)}
+.card.opened .tag .seen{display:inline}
+.card h3{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.12;letter-spacing:-.015em}
+.card h3 a:hover{color:var(--lime)}
+.card p{color:var(--text-soft);font-size:14px;line-height:1.5;flex:1}
+.foot{display:flex;align-items:center;gap:6px;padding-top:12px;border-top:1px dashed var(--line);margin-top:2px}
+.fonts{font-family:var(--mono);font-size:10.5px;color:var(--text-mute);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--text-mute);
+  border:1px solid transparent;transition:all .2s;
+}
+.icon-btn:hover{background:var(--surface-2);color:var(--text);border-color:var(--line)}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn.fav[aria-pressed="true"]{color:var(--lime)}
+.icon-btn.fav[aria-pressed="true"] svg{fill:var(--lime)}
+.open-link{
+  height:32px;padding:0 12px;border-radius:9px;background:var(--text);color:#0c0d10;font-size:12.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;transition:background .2s;
+}
+.open-link:hover{background:var(--lime)}
+.open-link.off{background:var(--surface-2);color:var(--text-mute);cursor:default}
+.tag .soon{color:var(--text-mute);text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:11.5px}
+div.cover{cursor:default}
+div.cover::after{display:none}
+
+/* list view */
+.grid.list{grid-template-columns:1fr;gap:12px}
+.grid.list .card{flex-direction:row;align-items:stretch}
+.grid.list .cover{width:200px;aspect-ratio:auto;flex:none;min-height:116px}
+.grid.list .cover .big{font-size:24px}
+.grid.list .cover::after{display:none}
+.grid.list .body{flex-direction:row;align-items:center;gap:22px;padding:14px 18px}
+.grid.list .body .main{flex:1;min-width:0;display:grid;gap:4px}
+.grid.list .card p{flex:none}
+.grid.list .foot{border:0;padding:0;margin:0;flex:none}
+.grid.list .fonts{display:none}
+.grid.list .card:hover{transform:translateX(4px)}
+
+.empty{display:none;text-align:center;padding:80px 0;color:var(--text-mute)}
+.empty.show{display:block}
+.empty b{display:block;font-family:var(--display);font-size:26px;color:var(--text);margin-bottom:6px}
+
+/* ---------- footer + dialog + toast ---------- */
+footer{margin-top:70px;border-top:1px solid var(--line);padding:26px 0 50px;color:var(--text-mute);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer code{font-family:var(--mono);font-size:12px;color:var(--text-soft);background:var(--surface);border:1px solid var(--line);padding:3px 8px;border-radius:7px}
+footer button{color:var(--lime);font-weight:500}
+
+dialog{
+  margin:auto;border:1px solid var(--line-2);border-radius:20px;background:var(--surface);color:var(--text);
+  padding:0;width:min(520px,92vw);box-shadow:0 40px 100px -20px rgba(0,0,0,.9);
+}
+dialog::backdrop{background:rgba(5,6,8,.7);backdrop-filter:blur(4px)}
+.dlg{padding:26px}
+.dlg h2{font-family:var(--display);font-size:24px;letter-spacing:-.02em;margin-bottom:6px}
+.dlg p{color:var(--text-soft);font-size:14px;margin-bottom:16px}
+.dlg label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute);margin-bottom:7px}
+.dlg input{width:100%;height:44px;border-radius:11px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);padding:0 14px;font-family:var(--mono);font-size:13px}
+.dlg input:focus{outline:none;border-color:var(--lime-dim)}
+.dlg .preview{margin:10px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--text-mute);word-break:break-all}
+.dlg .btns{display:flex;gap:10px;justify-content:space-between;margin-top:22px;flex-wrap:wrap}
+.dlg .btns div{display:flex;gap:10px}
+.danger{color:#ff8a7a}
+
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;z-index:100;
+  background:var(--text);color:#0c0d10;font-weight:500;font-size:14px;padding:11px 18px;border-radius:12px;
+  transition:all .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:28px;padding-top:40px}
+  .search{max-width:none}
+  .btn .lbl{display:none}
+  .btn{padding:0 12px}
+  .kbd{display:none}
+  .search input{padding-right:14px}
+  .grid.list .card{flex-direction:column}
+  .grid.list .cover{width:100%;min-height:0;aspect-ratio:16/8}
+  .grid.list .body{flex-direction:column;align-items:stretch;gap:10px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .brand .name{display:none}
+  .controls{top:64px}
+  .tools{width:100%;justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="The AI Guides home">
+      <span class="mark">AI</span><span class="name">The AI Guides</span>
+    </a>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search guides, tools, topics…" autocomplete="off" aria-label="Search guides">
+      <span class="kbd">/</span>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="surprise" title="Open a random guide you haven't opened yet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+        <span class="lbl">Surprise me</span>
+      </button>
+      <button class="btn" id="openSettings" title="Link settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        <span class="lbl">Links</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">AI Learning Series</div>
+      <h1>Every guide.<br><em>One front door.</em></h1>
+      <p class="lede">Pick a topic and it opens in a new tab. Each guide has its own look, so you always know where you are. Star your favorites. Opened guides get marked for you.</p>
+    </div>
+    <aside class="stats" aria-label="Series stats">
+      <div class="ring">
+        <svg viewBox="0 0 104 104"><circle class="track" cx="52" cy="52" r="46"/><circle class="fill" id="ringFill" cx="52" cy="52" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+        <div class="num"><div><span id="ringNum">0</span><small>OPENED</small></div></div>
+      </div>
+      <div class="statlist">
+        <div class="stat"><span>Guides</span><b id="sTotal">0</b></div>
+        <div class="stat"><span>Shelves</span><b id="sShelves">0</b></div>
+        <div class="stat"><span>Starred</span><b id="sFav">0</b></div>
+      </div>
+    </aside>
+  </section>
+
+  <a class="continue" id="continue" href="#" target="_blank" rel="noopener">
+    <span class="chip-dot" id="contDot"></span>
+    <span><small>Pick up where you left off</small><b id="contTitle"></b></span>
+    <span class="go">Open again ↗</span>
+  </a>
+
+  <div class="controls">
+    <div class="row">
+      <div class="chips" id="chips" role="group" aria-label="Filter by shelf"></div>
+      <div class="tools">
+        <select class="select" id="show" aria-label="Show">
+          <option value="all">All guides</option>
+          <option value="fav">Starred</option>
+          <option value="new">Not opened yet</option>
+        </select>
+        <select class="select" id="sort" aria-label="Sort">
+          <option value="shelf">By shelf</option>
+          <option value="num">Series order</option>
+          <option value="az">A to Z</option>
+        </select>
+        <div class="seg" role="group" aria-label="View">
+          <button id="vGrid" aria-pressed="true" title="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+          <button id="vList" aria-pressed="false" title="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="out"></div>
+  <div class="empty" id="empty"><b>Nothing matches that.</b>Try a different word, or clear the filters.</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Links open from <code id="baseShow"></code> <button id="footSettings">Change</button></div>
+    <div>Built for the AI Learning Series · <span id="yr"></span></div>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <form method="dialog" class="dlg" id="dlgForm">
+    <h2>Where do your guides live?</h2>
+    <p>Paste your GitHub Pages address, the part before each repo name. Every card adds its own repo name to the end. It is saved in this browser only.</p>
+    <label for="baseIn">Base address</label>
+    <input id="baseIn" type="url" placeholder="https://yourname.github.io/" spellcheck="false">
+    <div class="preview" id="prev"></div>
+    <div class="btns">
+      <button type="button" class="btn danger" id="resetData">Clear stars and history</button>
+      <div>
+        <button type="button" class="btn" id="resetBase">Default</button>
+        <button type="submit" class="btn primary" value="save">Save</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   1.  SETTINGS  — change DEFAULT_BASE if your site address differs.
+       (You can also change it from the "Links" button on the page.)
+   ============================================================ */
+const DEFAULT_BASE = 'https://davidflego.github.io/';
+
+/* ============================================================
+   2.  THE GUIDES
+   repo = the GitHub repo name (Pages link = base + repo + '/').
+   repo:null means "not on GitHub yet" (the card is shown but not clickable).
+   v1:true marks an older version; disp = the series number it replaced.
+   ============================================================ */
+const SHELVES = ['Core Concepts','AI Assistants','Automation','Build & Dev','Workspace & Notes'];
+
+const GUIDES = [
+ {n:1, repo:'What-Are-AI-Agents_guide_v2', name:'AI Agents', title:'The Field Guide to AI Agents', shelf:0,
+  blurb:'What an agent really is, how it thinks and acts, and where it breaks. A good place to start.',
+  bg:'#f4ede0', ink:'#1a1612', a:['#b8431a','#1d3557','#5a7a2e'], fonts:'Fraunces', kw:'agents autonomy loop tools'},
+ {n:2, repo:'How-to-Build-an-AI-Agent-v2_guide', name:'Build an Agent', title:'How to Build an AI Agent', shelf:0,
+  blurb:'Build your first agent step by step: the model, the tools, the loop, and the guardrails.',
+  bg:'#141414', ink:'#ebe7dd', a:['#d4a373','#ff6b3d','#c8d97a'], fonts:'Instrument Serif · Bricolage Grotesque', kw:'agent tutorial build tool calling'},
+ {n:3, repo:'Multi-agent-Orchestrator_guide', name:'Multi-Agent', title:'Multi-Agent Orchestrator Systems', shelf:0,
+  blurb:'How several agents share work: orchestrators, workers, hand-offs, and the traps to avoid.',
+  bg:'#faf7f2', ink:'#1a1612', a:['#d97706','#2e2820','#f59e0b'], fonts:'Playfair Display · IBM Plex Mono', kw:'orchestrator swarm supervisor workers'},
+ {n:4, repo:'Prompt-Engineering_guide_v2', name:'Prompt Engineering', title:'Prompt & Craft: A Field Guide', shelf:0,
+  blurb:'Write prompts that work. Structure, examples, and fixes for the most common failures.',
+  bg:'#ede6d8', ink:'#1a1a1a', a:['#d94e2d','#2e5266','#c68b2a'], fonts:'Big Shoulders · Albert Sans · Martian Mono', kw:'prompt few-shot system chain of thought'},
+ {n:5, repo:'Lovable.dev_guide_v2', name:'Lovable', title:'Lovable: The Field Guide', shelf:3,
+  blurb:'Build a working app just by chatting. Prompts, projects, and where it runs out of road.',
+  bg:'#f4efe4', ink:'#1c1814', a:['#d63c26','#3c6e96','#e8dfc9'], fonts:'Big Shoulders · Albert Sans · Martian Mono', kw:'vibe coding app builder no-code'},
+ {n:6, repo:'GitHub_guide', name:'GitHub', title:'GitHub: The Complete Guide', shelf:3,
+  blurb:'Repos, commits, branches, pull requests, and Pages. Version control made friendly.',
+  bg:'#0a0e0a', ink:'#c9f5c9', a:['#39d353','#fbbf24','#7fba7f'], fonts:'Barlow Condensed · Crimson Pro', kw:'git version control pages repo'},
+ {n:7, repo:'n8n_guide', name:'n8n', title:'n8n: The Complete Builder\'s Guide', shelf:2,
+  blurb:'Self-hostable workflow automation with nodes, triggers, and AI agents you can wire up.',
+  bg:'#09080f', ink:'#ece9ff', a:['#ff6b35','#9b5de5','#00b4d8'], fonts:'Space Grotesk · Plus Jakarta Sans', kw:'workflow automation self-host nodes'},
+ {n:8, repo:'Zapier_guide', name:'Zapier', title:'The Zapier Guide', shelf:2,
+  blurb:'No-code automation: Zaps, Agents, Tables, and what it really costs once you scale.',
+  bg:'#faf8f2', ink:'#0e1320', a:['#ff4a1c','#2148c0','#1fae7a'], fonts:'Sora · Source Serif 4 · JetBrains Mono', kw:'zaps no-code automation integrations'},
+ {n:9, repo:'Claude_guide_v2', name:'Claude', title:'Claude: The Advanced Guide', shelf:1,
+  blurb:'Anthropic\'s assistant: modes, projects, artifacts, and features worth knowing.',
+  bg:'#ede6d8', ink:'#1a1a1a', a:['#d94e2d','#2e5266','#c9a84c'], fonts:'Big Shoulders · Albert Sans · Martian Mono', kw:'anthropic assistant artifacts projects'},
+ {n:10, repo:'make_guide', name:'Make.com', title:'Make.com: Visual AI Automation', shelf:2,
+  blurb:'Drag-and-drop automation with scenarios, modules, and AI agents on a visual canvas.',
+  bg:'#0a0612', ink:'#f5f0ff', a:['#8b3dff','#ff005c','#00e5ff'], fonts:'Boldonse · Inter · JetBrains Mono', kw:'integromat scenarios modules automation'},
+ {n:11, repo:'personal-ai-second-brain_guide', name:'Second Brain', title:'The Athenaeum: Your Personal AI Second Brain', shelf:4,
+  blurb:'Build a personal knowledge system, then let AI search and connect it for you.',
+  bg:'#efe5cc', ink:'#14181f', a:['#b5512b','#3d5a4f','#c9a961'], fonts:'Yeseva One · Outfit · Azeret Mono', kw:'notes PARA zettelkasten notebooklm knowledge'},
+ {n:12, repo:'Microsoft-Power-Automate_guide', name:'Power Automate', title:'Power Automate: A Field Schematic', shelf:2,
+  blurb:'Microsoft\'s flow builder: cloud flows, desktop flows, AI Builder, and the licensing maze.',
+  bg:'#0a1a33', ink:'#e6edf5', a:['#00d4ff','#2b88d8','#f4b400'], fonts:'Archivo · Spectral · Fira Code', kw:'microsoft flows rpa sharepoint'},
+ {n:13, repo:'Microsoft-Copilot_guide', name:'Copilot', title:'Microsoft Copilot: A Field Reference', shelf:1,
+  blurb:'The whole Copilot family across Microsoft 365, Windows, and Copilot Studio.',
+  bg:'#ffffff', ink:'#1a1b1f', a:['#0078d4','#00b7c3','#003d7a'], fonts:'Onest · Fraunces · Spline Sans Mono', kw:'microsoft 365 copilot studio word excel'},
+ {n:14, repo:'Gemini_guide', name:'Gemini', title:'Google Gemini: A Field Guide', shelf:1,
+  blurb:'Google\'s models, plans, Workspace tools, NotebookLM, and the Gemini API.',
+  bg:'#f4efe4', ink:'#1a1612', a:['#c13b2a','#2b4b7a','#9a7a3b'], fonts:'DM Serif Display · Chivo · Courier Prime', kw:'google workspace notebooklm ai studio'},
+ {n:15, repo:'Perplexity_guide', name:'Perplexity', title:'Perplexity AI: The Signal Lab', shelf:1,
+  blurb:'An answer engine that shows its sources. Deep Research, Spaces, Comet, and the API.',
+  bg:'#0d1117', ink:'#e2e8f0', a:['#14b8a6','#f59e0b','#7a97b4'], fonts:'Exo 2 · Nunito · Courier Prime', kw:'search research citations comet'},
+ {n:16, repo:'Midjourney_guide', name:'Midjourney', title:'Midjourney: The Visual Lab', shelf:1,
+  blurb:'Make images from text. Prompts, parameters, models, and real use cases.',
+  bg:'#0e0c0a', ink:'#ede8e0', a:['#e8714a','#c9a227','#9a8f82'], fonts:'Playfair Display', kw:'image generation art design prompts'},
+ {n:17, repo:'RAG-Deep-Dive_guide', name:'RAG', title:'RAG Deep Dive: Retrieval-Augmented Generation', shelf:0,
+  blurb:'Let a model read your own documents: embeddings, vector databases, chunking, and tuning.',
+  bg:'#3d1020', ink:'#f5ede8', a:['#f0c060','#0ea5e9','#be123c'], fonts:'Raleway · Lato · Inconsolata', kw:'retrieval embeddings vector database chunking'},
+ {n:18, repo:'api-oauth_guide', name:'API & OAuth', title:'API & OAuth 2.0: A Field Manual', shelf:0,
+  blurb:'How software talks to software, and how logins stay safe along the way.',
+  bg:'#f5f0e8', ink:'#1a1510', a:['#cc3519','#2b5d8a','#2e7d4f'], fonts:'Big Shoulders · Albert Sans · Martian Mono', kw:'rest http jwt tokens authentication security'},
+ {n:19, repo:'chatgpt_guide.html', name:'ChatGPT', title:'ChatGPT & OpenAI Codex', shelf:1,
+  blurb:'ChatGPT and Codex: models, memory, custom GPTs, tasks, and the OpenAI API.',
+  bg:'#0a0c0f', ink:'#f0f4f8', a:['#10a37f','#f59e0b','#3b82f6'], fonts:'Epilogue · Libre Franklin · Space Mono', kw:'openai gpt codex custom gpts'},
+ {n:20, repo:'obsidian_guide', name:'Obsidian', title:'Obsidian: A Complete Field Guide', shelf:4,
+  blurb:'Local-first notes in plain Markdown, with links, a graph, Canvas, and plugins.',
+  bg:'#13151b', ink:'#d8d4cc', a:['#d4a94a','#5ba3c8','#8b6fd4'], fonts:'Cinzel · Chivo · Source Code Pro', kw:'markdown notes vault plugins graph'},
+ {n:21, repo:'slack_guide', name:'Slack', title:'Slack: A Complete Field Guide', shelf:4,
+  blurb:'Channels, threads, huddles, canvases, and Slack AI for how teams really talk.',
+  bg:'#1a0f1e', ink:'#f2f3f7', a:['#2eb67d','#ecb22e','#e01e5a'], fonts:'Chakra Petch · Work Sans · Fira Mono', kw:'team chat channels huddles workflow'},
+ {n:22, repo:'claude-code_guide', name:'Claude Code', title:'Claude Code: A Simple Field Guide', shelf:3,
+  blurb:'An AI coding agent in your terminal. Plan, edit, test, repeat, with you in charge.',
+  bg:'#0b0b0d', ink:'#eae7e2', a:['#d97757','#3fb950','#f85149'], fonts:'Instrument Sans · Public Sans · Red Hat Mono', kw:'terminal coding agent cli mcp'},
+ {n:23, repo:'notion_guide', name:'Notion', title:'Notion: A Complete Field Guide', shelf:4,
+  blurb:'Pages, databases, wikis, and Notion AI together in one workspace.',
+  bg:'#eae5d8', ink:'#211c16', a:['#c17817','#1e6f65','#a63d24'], fonts:'Fraunces · Schibsted Grotesk · IBM Plex Mono', kw:'wiki database workspace notes ai'},
+ {n:24, repo:'langchain-langgraph_guide', name:'LangChain & LangGraph', title:'LangChain & LangGraph: A Complete Field Guide', shelf:0,
+  blurb:'Chains, graphs, memory, and human-in-the-loop, for people who write agent code.',
+  bg:'#eaf1e6', ink:'#16241c', a:['#d98c2b','#2f7d6e','#3f5fb0'], fonts:'Familjen Grotesk · Karla · Overpass Mono', kw:'python framework graph state memory'},
+ {n:25, repo:'atlassian_guide', name:'Atlassian', title:'The Atlassian Guide', shelf:4,
+  blurb:'Jira, Confluence, Trello, Bitbucket, and Rovo, and when to use each one.',
+  bg:'#eef3ff', ink:'#0c1e35', a:['#0284c7','#d97706','#1e3a5f'], fonts:'Plus Jakarta Sans · Fraunces', kw:'jira confluence trello rovo project management'},
+ {n:26, repo:'claude-models_guide', name:'Claude Models', title:'The Foundry: A Field Guide to Claude Models', shelf:1,
+  blurb:'The model lineup, thinking, effort, pricing, and how to pick the right one.',
+  bg:'#1b1712', ink:'#f3ead9', a:['#d4791f','#6f9cbd','#c1441f'], fonts:'Oswald · Manrope · Roboto Mono', kw:'opus sonnet haiku fable thinking pricing'},
+ {n:27, repo:'local-llm_guide', name:'Local LLMs', title:'The Off-Grid Atlas: A Local LLM Field Guide', shelf:3,
+  blurb:'Run models on your own machine: Ollama, LM Studio, hardware, and the trade-offs.',
+  bg:'#efe9dc', ink:'#1c2420', a:['#e2592b','#3d6e8c','#1f3a2e'], fonts:'Gloock · Figtree · DM Mono', kw:'ollama lm studio offline privacy gpu'}
+];
+
+/* ============================================================
+   3.  STORAGE — wrapped, because storage can be blocked.
+   ============================================================ */
+const mem = {};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch(e){ return k in mem ? mem[k] : d; } },
+  set(k, v){ mem[k] = v; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let base   = store.get('aig.base', DEFAULT_BASE);
+if(/davidflego\.github\.io\/?$/i.test(base)) base = DEFAULT_BASE;
+let opened = store.get('aig2.opened', {});     // { file: timestamp }
+let favs   = store.get('aig2.favs', []);       // [file, file…]
+let ui     = store.get('aig.ui', {view:'grid', sort:'shelf'});
+let shelf  = -1;                              // -1 = all
+let query  = '';
+let show   = 'all';
+
+/* ============================================================
+   4.  HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const url = g => g.repo ? base.replace(/\/*$/, '/') + encodeURIComponent(g.repo) + '/' : null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function matches(g){
+  if(shelf >= 0 && g.shelf !== shelf) return false;
+  if(show === 'fav' && !favs.includes(g.n)) return false;
+  if(show === 'new' && opened[g.n]) return false;
+  if(!query) return true;
+  const hay = (g.name+' '+g.title+' '+g.blurb+' '+g.kw+' '+SHELVES[g.shelf]+' '+g.fonts).toLowerCase();
+  return query.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+}
+
+/* ============================================================
+   5.  RENDER
+   ============================================================ */
+function cardHTML(g, i){
+  const [a1,a2,a3] = g.a;
+  const isFav = favs.includes(g.n);
+  const style = `--c-bg:${g.bg};--c-ink:${g.ink};--c-a1:${a1};--c-a2:${a2};--c-a3:${a3};animation-delay:${Math.min(i,14)*35}ms`;
+  const href = url(g);
+  return `
+  <article class="card ${opened[g.n]?'opened':''}" style="${style}" data-file="${esc(g.n)}">
+    <${href?'a':'div'} class="cover p${g.n%5}" ${href?`href="${href}" target="_blank" rel="noopener" data-open aria-label="Open ${esc(g.title)}"`:''}>
+      <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span>
+      <span class="no">No. ${pad(g.disp||g.n)}${g.v1?' · v1':''}</span>
+      <span class="big">${esc(g.name)}</span>
+    </${href?'a':'div'}>
+    <div class="body">
+      <div class="main">
+        <div class="tag"><span>${SHELVES[g.shelf]}${g.v1?' · Older version':''}</span><span class="seen">● Opened</span>${href?'':'<span class="soon">Not on GitHub yet</span>'}</div>
+        <h3>${href?`<a href="${href}" target="_blank" rel="noopener" data-open>${esc(g.title)}</a>`:esc(g.title)}</h3>
+        <p>${esc(g.blurb)}</p>
+      </div>
+      <div class="foot">
+        <span class="fonts" title="${esc(g.fonts)}">${esc(g.fonts)}</span>
+        <button class="icon-btn fav" data-fav aria-pressed="${isFav}" aria-label="Star ${esc(g.name)}" title="Star">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>
+        </button>
+        ${href?`<button class="icon-btn" data-copy aria-label="Copy link to ${esc(g.name)}" title="Copy link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        </button>`:''}
+        ${href?`<a class="open-link" href="${href}" target="_blank" rel="noopener" data-open>Open <span aria-hidden="true">↗</span></a>`:`<span class="open-link off">Soon</span>`}
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const list = GUIDES.filter(matches);
+  const out = $('#out');
+  let html = '';
+  const grouped = ui.sort === 'shelf' && shelf < 0 && !query;
+  const wrapOpen = '<div class="grid '+(ui.view==='list'?'list':'')+'">';
+
+  if(grouped){
+    SHELVES.forEach((s, si) => {
+      const items = list.filter(g => g.shelf === si).sort((a,b)=>a.n-b.n);
+      if(!items.length) return;
+      html += `<h2 class="shelf-title">${s}<span>${items.length} ${items.length===1?'GUIDE':'GUIDES'}</span></h2>${wrapOpen}${items.map(cardHTML).join('')}</div>`;
+    });
+  } else {
+    const sorted = [...list];
+    if(ui.sort === 'az') sorted.sort((a,b)=>a.name.localeCompare(b.name));
+    else sorted.sort((a,b)=>a.n-b.n);
+    if(sorted.length) html = `<div style="height:8px"></div>${wrapOpen}${sorted.map(cardHTML).join('')}</div>`;
+  }
+  out.innerHTML = html;
+  $('#empty').classList.toggle('show', list.length === 0);
+  renderChips(); renderStats(); renderContinue();
+}
+
+function renderChips(){
+  const base0 = GUIDES.filter(g => {
+    const s = shelf; shelf = -1; const ok = matches(g); shelf = s; return ok;
+  });
+  const chips = [{i:-1, label:'All', c:base0.length}].concat(SHELVES.map((s,i)=>({i, label:s, c:base0.filter(g=>g.shelf===i).length})));
+  $('#chips').innerHTML = chips.map(c =>
+    `<button class="chip" data-shelf="${c.i}" aria-pressed="${c.i===shelf}">${c.label}<i>${c.c}</i></button>`).join('');
+}
+
+function renderStats(){
+  const total = GUIDES.length;
+  const seen = GUIDES.filter(g => opened[g.n]).length;
+  $('#sTotal').textContent = total;
+  $('#sShelves').textContent = SHELVES.length;
+  $('#sFav').textContent = favs.filter(f => GUIDES.some(g=>g.n===+f)).length;
+  $('#ringNum').textContent = seen;
+  const C = 2*Math.PI*46;
+  const fill = $('#ringFill');
+  fill.setAttribute('stroke-dasharray', C.toFixed(1));
+  fill.style.strokeDashoffset = (C * (1 - seen/total)).toFixed(1);
+}
+
+function renderContinue(){
+  const entries = Object.entries(opened).filter(([f]) => GUIDES.some(g=>g.n===+f && g.repo)).sort((a,b)=>b[1]-a[1]);
+  const box = $('#continue');
+  if(!entries.length){ box.classList.remove('show'); return; }
+  const g = GUIDES.find(x => x.n === +entries[0][0]);
+  box.href = url(g);
+  box.classList.add('show');
+  $('#contTitle').textContent = g.title;
+  const d = $('#contDot');
+  d.textContent = pad(g.disp||g.n); d.style.background = g.bg; d.style.color = g.ink;
+  d.style.boxShadow = `inset 0 0 0 2px ${g.a[0]}`;
+}
+
+function renderBase(){
+  $('#baseShow').textContent = base.replace(/\/*$/, '/');
+}
+
+/* ============================================================
+   6.  EVENTS
+   ============================================================ */
+document.addEventListener('click', e => {
+  const open = e.target.closest('[data-open]');
+  if(open){
+    const f = +open.closest('.card').dataset.file;
+    opened[f] = Date.now(); store.set('aig2.opened', opened);
+    // update in place so the new tab opens without the page jumping
+    open.closest('.card').classList.add('opened');
+    renderStats(); renderContinue();
+    return;
+  }
+  const fav = e.target.closest('[data-fav]');
+  if(fav){
+    const f = +fav.closest('.card').dataset.file;
+    const on = !favs.includes(f);
+    favs = on ? favs.concat(f) : favs.filter(x => x !== f);
+    store.set('aig2.favs', favs);
+    fav.setAttribute('aria-pressed', on);
+    renderStats();
+    if(show === 'fav') render();
+    toast(on ? 'Starred' : 'Removed star');
+    return;
+  }
+  const cp = e.target.closest('[data-copy]');
+  if(cp){
+    const g = GUIDES.find(x => x.n === +cp.closest('.card').dataset.file);
+    const text = url(g);
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+      .then(()=>toast('Link copied'))
+      .catch(()=>{ prompt('Copy this link:', text); });
+    return;
+  }
+  const chip = e.target.closest('[data-shelf]');
+  if(chip){ shelf = +chip.dataset.shelf; render(); }
+});
+
+$('#q').addEventListener('input', e => { query = e.target.value.trim(); render(); });
+$('#show').addEventListener('change', e => { show = e.target.value; render(); });
+$('#sort').addEventListener('change', e => { ui.sort = e.target.value; store.set('aig.ui', ui); render(); });
+function setView(v){
+  ui.view = v; store.set('aig.ui', ui);
+  $('#vGrid').setAttribute('aria-pressed', v==='grid');
+  $('#vList').setAttribute('aria-pressed', v==='list');
+  render();
+}
+$('#vGrid').onclick = () => setView('grid');
+$('#vList').onclick = () => setView('list');
+
+$('#surprise').onclick = () => {
+  const live = GUIDES.filter(g => g.repo);
+  const fresh = live.filter(g => !opened[g.n]);
+  const pool = fresh.length ? fresh : live;
+  const g = pool[Math.floor(Math.random()*pool.length)];
+  opened[g.n] = Date.now(); store.set('aig2.opened', opened);
+  const w = window.open(url(g), '_blank', 'noopener');
+  if(!w) toast('Pop-up blocked. Allow pop-ups for this page.');
+  else toast('Opening ' + g.name);
+  render();
+};
+
+document.addEventListener('keydown', e => {
+  const typing = /input|textarea|select/i.test(document.activeElement.tagName);
+  if(e.key === '/' && !typing){ e.preventDefault(); $('#q').focus(); }
+  if(e.key === 'Escape' && document.activeElement === $('#q')){ $('#q').value=''; query=''; $('#q').blur(); render(); }
+});
+
+/* settings dialog */
+const dlg = $('#dlg'), baseIn = $('#baseIn');
+function updatePreview(){
+  const v = baseIn.value.trim() || DEFAULT_BASE;
+  $('#prev').textContent = 'Example: ' + v.replace(/\/*$/, '/') + encodeURIComponent(GUIDES[26].repo) + '/';
+}
+function openDlg(){ baseIn.value = base; updatePreview(); dlg.showModal(); }
+$('#openSettings').onclick = openDlg;
+$('#footSettings').onclick = openDlg;
+baseIn.addEventListener('input', updatePreview);
+$('#resetBase').onclick = () => { baseIn.value = DEFAULT_BASE; updatePreview(); };
+$('#dlgForm').addEventListener('submit', e => {
+  if(e.submitter && e.submitter.value === 'save'){
+    const v = baseIn.value.trim();
+    if(v){ base = v; store.set('aig.base', base); renderBase(); render(); toast('Links updated'); }
+  }
+});
+$('#resetData').onclick = () => {
+  if(!confirm('Clear all stars and opened history?')) return;
+  opened = {}; favs = []; store.set('aig2.opened', opened); store.set('aig2.favs', favs);
+  dlg.close(); render(); toast('Cleared');
+};
+dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
+
+/* ============================================================
+   7.  START
+   ============================================================ */
+$('#sort').value = ui.sort;
+$('#vGrid').setAttribute('aria-pressed', ui.view==='grid');
+$('#vList').setAttribute('aria-pressed', ui.view==='list');
+$('#yr').textContent = new Date().getFullYear();
+renderBase();
+render();
+</script>
+</body>
+</html>
